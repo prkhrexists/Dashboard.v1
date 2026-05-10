@@ -1,0 +1,22 @@
+{
+  "title": "Mission Regression",
+  "description": "Run the four mission-family validators in sequence: Drone Show, Smart Swarm, Swarm Trajectory, and QuickScout.",
+  "tags": ["missions", "regression"],
+  "steps": [
+    {
+      "validator": "drone_show"
+    },
+    {
+      "validator": "smart_swarm"
+    },
+    {
+      "validator": "swarm_trajectory"
+    },
+    {
+      "validator": "quickscout",
+      "options": {
+        "quickscout_launch_drone_count": 1
+      }
+    }
+  ]
+}

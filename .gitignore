@@ -1,0 +1,220 @@
+# Compiled Python files
+**/__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+.Python
+.pyc
+*$py.class
+
+# Specific cache directories that were previously tracked
+mavsdk/__pycache__/
+src/__pycache__/
+functions/__pycache__/
+gcs-server/__pycache__/
+mavsdk/bin/__pycache__/
+# Packages
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+bin/
+var/
+sdist/
+develop-eggs/
+.wheelhouse/
+.installed.cfg
+MANIFEST
+
+# Path images and generated trajectory files to reduce pull time
+shapes/plots/*.jpg
+shapes/trajectory/
+shapes_sitl/trajectory/
+artifacts/
+shapes/**/.trajectory_session.json
+shapes_sitl/**/.trajectory_session.json
+# CRITICAL: DO NOT ignore processed directories - these contain mission-critical drone trajectory files
+# that must be version controlled for safety, traceability, and team collaboration
+# shapes/swarm/processed/
+# shapes_sitl/swarm/processed/
+
+
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+coverage_html/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+junit.xml
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff
+instance/
+.webassets-cache
+
+# Scrapy stuff
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# PyCharm
+.idea/
+
+# VSCode
+.vscode/
+
+# Environment files
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Ignore environment variables
+.env
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+
+# Temporary files
+*.temp
+*.tmp
+*.swp
+*~
+
+# Backup files
+*.backup
+*.bak
+*_bak.py
+*_old.py
+
+# Logs — session files and symlinks (never committed)
+logs/
+logs/sessions/
+logs/current
+*.log
+*.jsonl
+gcs-server/logs/
+# Re-include source component directories named logs
+!app/dashboard/drone-dashboard/src/components/logs/
+
+# Test and optimization files
+test_logging_optimizations.py
+cached_files.txt
+/test_config*.py
+/offboard_multiple*.py
+
+# Local configuration files
+/local_config.yml
+/local_config.xml
+/online_config.json
+/data/origin.json
+/.mds_sitl_image_build.env
+/.mds_px4_source_provenance.env
+/.mds_px4_submodules.txt
+
+# Specific binary and hardware ID files that should not be committed
+/mavsdk_server
+/mavsdk_server*
+/*.hwID
+/real.mode
+
+*Zone.Identifier
+
+# Node modules
+node_modules/
+
+# Empty npm artifact files
+react-scripts
+drone-dashboard@*
+
+# Production files
+dist/
+
+# Credentials
+*.pem
+*.key
+
+# Database
+*.db
+*.sql
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Dependencies
+.pnp/
+.pnp.js
+
+# Testing
+/coverage/
+
+# Production
+/build/
+
+# Miscellaneous
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+app/dashboard/drone-dashboard/.env
+app/dashboard/drone-dashboard/.env.bak
+*.ZoneIdentifier
+.claude/settings.local.json
+QUICKSCOUT_IMPLEMENTATION_PROMPT.md
+
+# Build artifacts & temp
+multiple_sitl/**/build/
+.benchmarks/
+temp/
+runtime_data/

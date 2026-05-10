@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=DM+Sans:wght@300;400;500&family=Geist+Mono:wght@300;400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-surface: #0a0d12;
+  --c-panel: #111620;
+  --c-border: #1e2a3a;
+  --c-accent: #00d4ff;
+  --c-warn: #ff8c00;
+  --c-danger: #ff2d2d;
+  --c-ok: #00ff88;
+  --c-text: #c8d8e8;
+  --c-muted: #4a5a6e;
+  --scan-speed: 3s;
+}
+
+body {
+  background-color: var(--c-surface);
+  color: var(--c-text);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 50%, rgba(0, 212, 255, 0.015) 50%);
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 4px var(--c-ok);
+  }
+  50% {
+    opacity: 0.5;
+    box-shadow: 0 0 12px var(--c-ok);
+  }
+}
+
+.status-live {
+  animation: pulse-glow 1.8s ease-in-out infinite;
+}
+
+.gcs-panel {
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.gcs-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.dark-popup .leaflet-popup-content-wrapper,
+.dark-popup .leaflet-popup-tip {
+  background: #111620;
+  color: #c8d8e8;
+  border: 1px solid #1e2a3a;
+}
+
+.dark-popup .leaflet-popup-content {
+  margin: 8px 12px;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--c-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-border);
+  border-radius: 2px;
+}

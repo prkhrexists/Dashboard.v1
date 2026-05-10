@@ -1,0 +1,860 @@
+/* src/styles/WaypointModal.css */
+@import './DesignTokens.css';
+
+/* =============================================== */
+/* MODAL OVERLAY & CONTAINER */
+/* =============================================== */
+
+/* Heading section styling (aviation standard) */
+.heading-section {
+  margin-top: 1.5rem;
+}
+
+.heading-input-group {
+  position: relative;
+}
+
+.heading-display {
+  color: var(--color-primary);
+  font-weight: 500;
+  margin-left: 0.5rem;
+}
+
+.heading-mode-selector {
+  margin-bottom: 1rem;
+}
+
+.radio-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-shadow-light);
+  border: 1px solid var(--color-bg-tertiary);
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.radio-option:hover {
+  background: var(--color-border-light);
+  border-color: var(--color-primary);
+}
+
+.radio-option input[type="radio"] {
+  margin-right: 0.5rem;
+  accent-color: var(--color-primary);
+}
+
+.radio-label {
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+}
+
+.auto-heading-value {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.disabled-input {
+  background: var(--color-shadow-light) !important;
+  color: var(--color-text-tertiary) !important;
+  cursor: not-allowed !important;
+}
+
+.heading-context {
+  margin-top: 0.5rem;
+}
+
+.heading-note,
+.auto-heading-note,
+.manual-heading-note,
+.first-waypoint-note {
+  display: block;
+  color: var(--color-text-tertiary);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.auto-heading-note {
+  color: var(--color-primary);
+}
+
+.manual-heading-note {
+  color: var(--color-warning);
+}
+
+.waypoint-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-modal-backdrop);
+  backdrop-filter: blur(4px);
+  animation: backdropFadeIn 0.3s ease;
+}
+
+.waypoint-modal {
+  background: var(--color-bg-primary);
+  border-radius: 12px;
+  box-shadow: 
+    0 20px 25px -5px var(--color-overlay),
+    0 10px 10px -5px var(--color-overlay);
+  width: 90%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow: hidden;
+  animation: modalSlideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 2px solid var(--color-bg-tertiary);
+}
+
+/* =============================================== */
+/* MODAL HEADER */
+/* =============================================== */
+
+.waypoint-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--color-bg-tertiary);
+  background: linear-gradient(135deg, var(--color-bg-secondary), var(--color-bg-primary));
+}
+
+.waypoint-modal-header h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.waypoint-modal-close {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.waypoint-modal-close:hover {
+  color: var(--color-text-primary);
+  background: var(--color-border-light);
+}
+
+/* =============================================== */
+/* MODAL BODY */
+/* =============================================== */
+
+.waypoint-modal-body {
+  padding: 1.5rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* =============================================== */
+/* LOCATION INFORMATION */
+/* =============================================== */
+
+.waypoint-location-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--color-primary-light);
+  border-radius: 8px;
+  border: 1px solid var(--color-primary-border);
+}
+
+.smart-defaults-info {
+  padding: 0.75rem;
+  background: var(--color-primary-light);
+  border-radius: 6px;
+  border-left: 3px solid var(--color-primary);
+}
+
+.defaults-note {
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  font-weight: 500;
+  margin: 0;
+}
+
+.location-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.location-item label {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.location-item span {
+  font-size: 0.9rem;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+/* =============================================== */
+/* INPUT GROUPS */
+/* =============================================== */
+
+.waypoint-input-group,
+.altitude-section,
+.time-input-group {
+  margin-bottom: 1.5rem;
+}
+
+.waypoint-input-group label,
+.input-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.input-label--with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.input-label--with-icon svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.time-constraint {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  margin-left: 0.5rem;
+}
+
+.waypoint-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--color-bg-secondary);
+  border: 2px solid var(--color-bg-tertiary);
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.waypoint-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--color-bg-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.waypoint-input::placeholder {
+  color: var(--color-text-tertiary);
+}
+
+.waypoint-input.validation-error,
+.waypoint-input:invalid,
+.waypoint-input.error {
+  border-color: var(--color-danger);
+  background: var(--color-danger-light);
+}
+
+.waypoint-input.warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-light);
+}
+
+.input-hint {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+/* =============================================== */
+/* ALTITUDE CONTEXT */
+/* =============================================== */
+
+.altitude-context {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  border-left: 4px solid var(--color-primary);
+  margin-top: 0.5rem;
+}
+
+.terrain-note,
+.agl-note {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.terrain-note strong,
+.agl-note strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.terrain-warning {
+  color: var(--color-warning);
+  font-weight: 500;
+}
+
+.altitude-source {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  font-style: italic;
+  margin-top: 0.25rem;
+}
+
+.time-calculation {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.timing-mode-selector,
+.preferred-speed-group {
+  margin-bottom: 1rem;
+}
+
+.timing-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--color-shadow-light);
+  border: 1px solid var(--color-shadow-light);
+  border-radius: 8px;
+  margin-top: 0.75rem;
+}
+
+.loading-indicator {
+  color: var(--color-primary);
+  animation: spin 1s linear infinite;
+}
+
+/* =============================================== */
+/* SPEED DISPLAY */
+/* =============================================== */
+
+.speed-section,
+.speed-calculation {
+  padding: 1rem;
+  background: var(--color-bg-secondary);
+  border-radius: 8px;
+  border-left: 4px solid var(--color-primary);
+  margin-bottom: 1.5rem;
+}
+
+.speed-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.speed-header label,
+.speed-label {
+  font-size: 0.9rem;
+  /* color: var(--color-text-primary); */
+  font-weight: 500;
+}
+
+.speed-value {
+  font-family: 'Monaco', 'Courier New', monospace;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.speed-kmh {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  font-weight: normal;
+  margin-left: 0.5rem;
+}
+
+.speed-note {
+  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.speed-status {
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.speed-status.feasible {
+  color: var(--color-success);
+}
+
+.speed-status.marginal {
+  color: var(--color-warning);
+}
+
+.speed-status.impossible {
+  color: var(--color-danger);
+}
+
+.speed-warning,
+.speed-warning-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  background: var(--color-danger-light);
+  padding: 0.5rem;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+  border-left: 3px solid var(--color-danger);
+}
+
+.speed-display {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
+}
+
+.speed-display--feasible {
+  color: var(--color-success);
+  background: var(--color-success-light);
+}
+
+.speed-display--marginal {
+  color: var(--color-warning);
+  background: var(--color-warning-light);
+}
+
+.speed-display--impossible {
+  color: var(--color-danger);
+  background: var(--color-danger-light);
+}
+
+.waypoint-authoring-brief {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.waypoint-authoring-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-light);
+  background: var(--color-surface-inset);
+}
+
+.waypoint-authoring-card--success {
+  border-color: var(--color-success-border);
+}
+
+.waypoint-authoring-card--info {
+  border-color: var(--color-info-border);
+}
+
+.waypoint-authoring-card--warning {
+  border-color: var(--color-warning-border);
+}
+
+.waypoint-authoring-card--danger {
+  border-color: var(--color-danger-border);
+}
+
+.waypoint-authoring-card__label {
+  font-size: 0.68rem;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.waypoint-authoring-card__value {
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+}
+
+.waypoint-authoring-card__detail {
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* =============================================== */
+/* VALIDATION MESSAGES */
+/* =============================================== */
+
+.validation-message,
+.validation-error,
+.validation-warning {
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+}
+
+.validation-message.error,
+.validation-error {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+  border-left: 4px solid var(--color-danger);
+}
+
+.validation-message.warning,
+.validation-warning {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+  border-left: 4px solid var(--color-warning);
+}
+
+.validation-message__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.validation-action-btn {
+  align-self: flex-start;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.validation-action-btn:hover {
+  background: var(--color-shadow-light);
+}
+
+/* =============================================== */
+/* MODAL FOOTER */
+/* =============================================== */
+
+.waypoint-modal-footer {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--color-bg-tertiary);
+  background: var(--color-border-light);
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 100px;
+}
+
+.modal-btn-cancel,
+.modal-btn.secondary {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-bg-quaternary);
+}
+
+.modal-btn-cancel:hover,
+.modal-btn.secondary:hover {
+  background: var(--color-bg-quaternary);
+  color: var(--color-text-primary);
+}
+
+.modal-btn-confirm,
+.modal-btn.primary {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border: 1px solid var(--color-primary);
+}
+
+.modal-btn-confirm:hover:not(:disabled),
+.modal-btn.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px var(--color-primary-border);
+}
+
+.modal-btn-confirm:disabled,
+.modal-btn:disabled {
+  background: var(--color-text-tertiary);
+  color: var(--color-text-primary);
+  border-color: var(--color-text-tertiary);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+/* =============================================== */
+/* TERRAIN LOADING BANNER */
+/* =============================================== */
+
+.wm-terrain-banner {
+  position: relative;
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary-border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.wm-terrain-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+  animation: wmProgressSlide 1.5s ease-in-out infinite;
+}
+
+.wm-terrain-banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  gap: 0.75rem;
+}
+
+.wm-terrain-banner-text {
+  font-size: 0.85rem;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.wm-terrain-skip-btn {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-bg-quaternary);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.wm-terrain-skip-btn:hover {
+  background: var(--color-bg-quaternary);
+  border-color: var(--color-primary);
+}
+
+.wm-terrain-fallback-msg {
+  font-size: 0.8rem;
+  color: var(--color-warning);
+  background: var(--color-warning-light);
+  border-left: 3px solid var(--color-warning);
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+}
+
+.wm-ground-elevation-edit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.wm-ground-elevation-label {
+  font-size: 0.8rem;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.wm-ground-elevation-input {
+  width: 90px;
+  padding: 0.3rem 0.5rem;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-bg-quaternary);
+  border-radius: 4px;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  font-family: 'Monaco', 'Courier New', monospace;
+}
+
+.wm-ground-elevation-input:focus {
+  outline: none;
+  border-color: var(--color-warning);
+  box-shadow: 0 0 0 2px var(--color-warning-light);
+}
+
+@keyframes wmProgressSlide {
+  0% {
+    left: -40%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* =============================================== */
+/* ANIMATIONS */
+/* =============================================== */
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(4px);
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes spin {
+  to { 
+    transform: rotate(360deg); 
+  }
+}
+
+/* =============================================== */
+/* RESPONSIVE DESIGN */
+/* =============================================== */
+
+@media (max-width: 768px) {
+  .waypoint-modal {
+    width: 95%;
+    margin: 1rem;
+  }
+  
+  .waypoint-modal-header,
+  .waypoint-modal-body,
+  .waypoint-modal-footer {
+    padding: 1rem;
+  }
+  
+  .waypoint-location-info {
+    gap: 0.75rem;
+  }
+  
+  .smart-defaults-info {
+    padding: 0.5rem;
+  }
+  
+  .speed-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .waypoint-modal-footer {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .waypoint-authoring-brief {
+    grid-template-columns: 1fr;
+  }
+  .waypoint-modal {
+    width: 98%;
+    margin: 0.5rem;
+  }
+  
+  .location-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+
+/* =============================================== */
+/* ACCESSIBILITY */
+/* =============================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .waypoint-modal-overlay,
+  .waypoint-modal,
+  .loading-indicator,
+  .wm-terrain-progress {
+    animation: none;
+  }
+  
+  .modal-btn:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-contrast: high) {
+  .waypoint-modal {
+    border-width: 3px;
+  }
+  
+  .validation-message.error,
+  .validation-error {
+    border-left-width: 6px;
+  }
+  
+  .modal-btn {
+    border-width: 2px;
+  }
+}
+
+/* Focus management */
+.waypoint-input:focus-visible,
+.modal-btn:focus-visible,
+.waypoint-modal-close:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

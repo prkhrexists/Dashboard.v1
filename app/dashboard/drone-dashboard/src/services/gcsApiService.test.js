@@ -1,0 +1,594 @@
+import axios from 'axios';
+import {
+  buildGitStatusWebSocketUrl,
+  buildGcsUrl,
+  buildGcsWebSocketUrl,
+  buildHeartbeatWebSocketUrl,
+  buildLogsUrl,
+  normalizeCommandSubmitPayload,
+  buildShowDownloadUrl,
+  buildShowPlotUrl,
+  buildStaticPlotUrl,
+  buildSarUrl,
+  buildTelemetryWebSocketUrl,
+  GCS_ROUTE_KEYS,
+  GCS_WS_ROUTES,
+  applyGcsConfigResponse,
+  applyGcsEnvResponse,
+  applyRuntimeUpdateResponse,
+  changeOwnPasswordResponse,
+  getEnvRegistryResponse,
+  getFleetNodeEnvResponse,
+  getGcsConfigResponse,
+  getGcsEnvResponse,
+  getConnectivityProfileResponse,
+  getNetworkInfoResponse,
+  getCommandStatusResponse,
+  getPrecisionMovePolicyResponse,
+  getTrajectoryFirstRowResponse,
+  getFleetTelemetryResponse,
+  getRecentCommandsResponse,
+  getRuntimeStatusResponse,
+  importCustomShowResponse,
+  importShowResponse,
+  planFleetEnvResponse,
+  saveGcsConfigResponse,
+  saveFleetConfigResponse,
+  submitCommandResponse,
+  setOriginResponse,
+  syncReposResponse,
+  updateGcsEnvResponse,
+  updateFleetNodeEnvResponse,
+  updateConnectivityProfileResponse,
+  resolveGcsRoute,
+  resolveGcsRouteKey,
+  saveSwarmConfigResponse,
+  unwrapFleetTelemetryPayload,
+  unwrapSwarmConfigPayload,
+} from './gcsApiService';
+
+const mockGetBackendURL = jest.fn(() => 'http://gcs.test:5030');
+
+jest.mock('axios');
+jest.mock('../config/apiConfig', () => ({
+  __esModule: true,
+  getBackendURL: (...args) => mockGetBackendURL(...args),
+  default: {
+    getBackendURL: (...args) => mockGetBackendURL(...args),
+  },
+}));
+
+const authConfig = (config = {}) => ({
+  ...config,
+  withCredentials: true,
+});
+
+describe('gcsApiService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetBackendURL.mockReturnValue('http://gcs.test:5030');
+  });
+
+  it('resolves semantic route keys to canonical URLs', () => {
+    expect(resolveGcsRoute(GCS_ROUTE_KEYS.fleetTelemetry)).toBe('/api/v1/fleet/telemetry');
+    expect(buildGcsUrl(GCS_ROUTE_KEYS.fleetTelemetry)).toBe('http://gcs.test:5030/api/v1/fleet/telemetry');
+    expect(buildLogsUrl('/sources')).toBe('http://gcs.test:5030/api/logs/sources');
+    expect(buildSarUrl('/mission/plan')).toBe('http://gcs.test:5030/api/sar/mission/plan');
+  });
+
+  it('preserves absolute URLs instead of prefixing them twice', () => {
+    expect(buildGcsUrl('https://example.test/api/v1/health')).toBe('https://example.test/api/v1/health');
+  });
+
+  it('builds canonical websocket URLs from the backend base URL', () => {
+    expect(buildGcsWebSocketUrl(GCS_WS_ROUTES.telemetry)).toBe('ws://gcs.test:5030/ws/telemetry');
+    expect(buildTelemetryWebSocketUrl()).toBe('ws://gcs.test:5030/ws/telemetry');
+    expect(buildHeartbeatWebSocketUrl()).toBe('ws://gcs.test:5030/ws/heartbeats');
+    expect(buildGitStatusWebSocketUrl()).toBe('ws://gcs.test:5030/ws/git-status');
+  });
+
+  it('upgrades websocket URLs to wss when the backend base uses https', () => {
+    mockGetBackendURL.mockReturnValue('https://gcs.example.test');
+
+    expect(buildGcsWebSocketUrl(GCS_WS_ROUTES.gitStatus)).toBe('wss://gcs.example.test/ws/git-status');
+  });
+
+  it('preserves absolute websocket URLs instead of rebuilding them', () => {
+    expect(buildGcsWebSocketUrl('wss://stream.example.test/ws/telemetry')).toBe('wss://stream.example.test/ws/telemetry');
+  });
+
+  it('maps active canonical and retained compatibility paths back to route keys', () => {
+    expect(resolveGcsRouteKey('/api/v1/fleet/telemetry')).toBe(GCS_ROUTE_KEYS.fleetTelemetry);
+    expect(resolveGcsRouteKey('/api/v1/fleet/heartbeats')).toBe(GCS_ROUTE_KEYS.fleetHeartbeats);
+    expect(resolveGcsRouteKey('/api/v1/fleet/candidates')).toBe(GCS_ROUTE_KEYS.fleetCandidates);
+    expect(resolveGcsRouteKey('/api/v1/config/fleet')).toBe(GCS_ROUTE_KEYS.fleetConfig);
+    expect(resolveGcsRouteKey('/api/v1/config/swarm')).toBe(GCS_ROUTE_KEYS.swarmConfig);
+    expect(resolveGcsRouteKey('/api/v1/git/status')).toBe(GCS_ROUTE_KEYS.gitStatus);
+    expect(resolveGcsRouteKey('/api/v1/origin')).toBe(GCS_ROUTE_KEYS.origin);
+    expect(resolveGcsRouteKey('/api/v1/fleet/sidecars/connectivity/profile')).toBe(GCS_ROUTE_KEYS.connectivityProfile);
+    expect(resolveGcsRouteKey('/api/v1/navigation/global-origin')).toBe(GCS_ROUTE_KEYS.globalOrigin);
+    expect(resolveGcsRouteKey('/api/v1/origin/bootstrap')).toBe(GCS_ROUTE_KEYS.originForDrone);
+    expect(resolveGcsRouteKey('/api/v1/origin/deviations')).toBe(GCS_ROUTE_KEYS.positionDeviations);
+    expect(resolveGcsRouteKey('/api/v1/origin/compute')).toBe(GCS_ROUTE_KEYS.computeOrigin);
+    expect(resolveGcsRouteKey('/api/v1/origin/launch-positions')).toBe(GCS_ROUTE_KEYS.desiredLaunchPositions);
+    expect(resolveGcsRouteKey('/api/v1/commands')).toBe(GCS_ROUTE_KEYS.commandSubmit);
+    expect(resolveGcsRouteKey('/api/v1/commands/policy/precision-move')).toBe(GCS_ROUTE_KEYS.precisionMovePolicy);
+    expect(resolveGcsRouteKey('/api/v1/commands/recent')).toBe(GCS_ROUTE_KEYS.recentCommands);
+    expect(resolveGcsRouteKey('/api/v1/system/env/registry')).toBe(GCS_ROUTE_KEYS.envRegistry);
+    expect(resolveGcsRouteKey('/api/v1/system/env/gcs')).toBe(GCS_ROUTE_KEYS.gcsEnv);
+    expect(resolveGcsRouteKey('/api/v1/system/env/gcs/apply')).toBe(GCS_ROUTE_KEYS.gcsEnvApply);
+    expect(resolveGcsRouteKey('/api/v1/system/env/fleet/plan')).toBe(GCS_ROUTE_KEYS.fleetEnvPlan);
+    expect(resolveGcsRouteKey('/api/v1/system/env/fleet/nodes')).toBe(GCS_ROUTE_KEYS.fleetNodeEnv);
+    expect(resolveGcsRouteKey('/api/v1/system/runtime-status')).toBe(GCS_ROUTE_KEYS.systemRuntimeStatus);
+    expect(resolveGcsRouteKey('/api/v1/system/runtime-update')).toBe(GCS_ROUTE_KEYS.systemRuntimeUpdate);
+    expect(resolveGcsRouteKey('/api/v1/swarm-trajectories/leaders')).toBe(GCS_ROUTE_KEYS.swarmLeaders);
+    expect(resolveGcsRouteKey('/api/v1/swarm-trajectories')).toBe(GCS_ROUTE_KEYS.swarmTrajectoryBase);
+    expect(resolveGcsRouteKey('/api/v1/swarm-trajectories/status')).toBe(GCS_ROUTE_KEYS.swarmTrajectoryStatus);
+    expect(resolveGcsRouteKey('/api/v1/swarm-trajectories/policy')).toBe(GCS_ROUTE_KEYS.swarmTrajectoryPolicy);
+    expect(resolveGcsRouteKey('/api/v1/swarm-trajectories/process')).toBe(GCS_ROUTE_KEYS.swarmTrajectoryProcess);
+    expect(resolveGcsRouteKey('/api/v1/swarm-trajectories/clear-processed')).toBe(GCS_ROUTE_KEYS.swarmTrajectoryClearProcessed);
+    expect(resolveGcsRouteKey(GCS_ROUTE_KEYS.gitStatus)).toBe(GCS_ROUTE_KEYS.gitStatus);
+  });
+
+  it('does not keep retired management/static/config/swarm/show/command/origin legacy paths alive in the shared route resolver', () => {
+    expect(resolveGcsRouteKey('/telemetry')).toBeNull();
+    expect(resolveGcsRouteKey('/api/telemetry')).toBeNull();
+    expect(resolveGcsRouteKey('/heartbeat')).toBeNull();
+    expect(resolveGcsRouteKey('/drone-heartbeat')).toBeNull();
+    expect(resolveGcsRouteKey('/get-heartbeats')).toBeNull();
+    expect(resolveGcsRouteKey('/get-network-status')).toBeNull();
+    expect(resolveGcsRouteKey('/git-status')).toBeNull();
+    expect(resolveGcsRouteKey('/sync-repos')).toBeNull();
+    expect(resolveGcsRouteKey('/get-gcs-config')).toBeNull();
+    expect(resolveGcsRouteKey('/save-gcs-config')).toBeNull();
+    expect(resolveGcsRouteKey('/get-network-info')).toBeNull();
+    expect(resolveGcsRouteKey('/static/plots')).toBeNull();
+    expect(resolveGcsRouteKey('/get-config-data')).toBeNull();
+    expect(resolveGcsRouteKey('/save-config-data')).toBeNull();
+    expect(resolveGcsRouteKey('/validate-config')).toBeNull();
+    expect(resolveGcsRouteKey('/get-drone-positions')).toBeNull();
+    expect(resolveGcsRouteKey('/get-trajectory-first-row')).toBeNull();
+    expect(resolveGcsRouteKey('/get-swarm-data')).toBeNull();
+    expect(resolveGcsRouteKey('/save-swarm-data')).toBeNull();
+    expect(resolveGcsRouteKey('/request-new-leader')).toBeNull();
+    expect(resolveGcsRouteKey('/import-show')).toBeNull();
+    expect(resolveGcsRouteKey('/download-raw-show')).toBeNull();
+    expect(resolveGcsRouteKey('/download-processed-show')).toBeNull();
+    expect(resolveGcsRouteKey('/get-show-info')).toBeNull();
+    expect(resolveGcsRouteKey('/get-custom-show-info')).toBeNull();
+    expect(resolveGcsRouteKey('/import-custom-show')).toBeNull();
+    expect(resolveGcsRouteKey('/get-comprehensive-metrics')).toBeNull();
+    expect(resolveGcsRouteKey('/get-safety-report')).toBeNull();
+    expect(resolveGcsRouteKey('/validate-trajectory')).toBeNull();
+    expect(resolveGcsRouteKey('/deploy-show')).toBeNull();
+    expect(resolveGcsRouteKey('/get-show-plots')).toBeNull();
+    expect(resolveGcsRouteKey('/get-custom-show-image')).toBeNull();
+    expect(resolveGcsRouteKey('/submit_command')).toBeNull();
+    expect(resolveGcsRouteKey('/command')).toBeNull();
+    expect(resolveGcsRouteKey('/commands/recent')).toBeNull();
+    expect(resolveGcsRouteKey('/commands/active')).toBeNull();
+    expect(resolveGcsRouteKey('/commands/statistics')).toBeNull();
+    expect(resolveGcsRouteKey('/get-origin')).toBeNull();
+    expect(resolveGcsRouteKey('/set-origin')).toBeNull();
+    expect(resolveGcsRouteKey('/get-gps-global-origin')).toBeNull();
+    expect(resolveGcsRouteKey('/elevation')).toBeNull();
+    expect(resolveGcsRouteKey('/get-origin-for-drone')).toBeNull();
+    expect(resolveGcsRouteKey('/get-position-deviations')).toBeNull();
+    expect(resolveGcsRouteKey('/compute-origin')).toBeNull();
+    expect(resolveGcsRouteKey('/get-desired-launch-positions')).toBeNull();
+    expect(resolveGcsRouteKey('/api/swarm/leaders')).toBeNull();
+    expect(resolveGcsRouteKey('/api/swarm/trajectory')).toBeNull();
+    expect(resolveGcsRouteKey('/api/swarm/trajectory/status')).toBeNull();
+    expect(resolveGcsRouteKey('/api/swarm/trajectory/policy')).toBeNull();
+    expect(resolveGcsRouteKey('/api/swarm/trajectory/process')).toBeNull();
+    expect(resolveGcsRouteKey('/api/swarm/trajectory/clear-processed')).toBeNull();
+  });
+
+  it('resolves keyed routes that include query strings', () => {
+    expect(resolveGcsRoute(`${GCS_ROUTE_KEYS.customShowInfo}?refresh=7`)).toBe('/api/v1/shows/custom?refresh=7');
+  });
+
+  it('builds encoded plot and download URLs from shared route helpers', () => {
+    expect(buildShowPlotUrl('Drone 1.jpg')).toBe('http://gcs.test:5030/api/v1/shows/skybrush/plots/Drone%201.jpg');
+    expect(buildShowDownloadUrl('processed')).toBe('http://gcs.test:5030/api/v1/shows/skybrush/archives/processed');
+    expect(buildStaticPlotUrl('cluster leader 1.jpg')).toBe('http://gcs.test:5030/api/v1/swarm-trajectories/plots/cluster%20leader%201.jpg');
+  });
+
+  it('unwraps typed telemetry envelopes without changing plain telemetry payloads', () => {
+    const envelope = { telemetry: { 1: { position_lat: 1 } }, total_drones: 1 };
+    expect(unwrapFleetTelemetryPayload(envelope)).toEqual({ 1: { position_lat: 1 } });
+    expect(unwrapFleetTelemetryPayload({ 2: { position_lat: 2 } })).toEqual({ 2: { position_lat: 2 } });
+  });
+
+  it('unwraps swarm config envelopes while preserving legacy list payloads', () => {
+    expect(unwrapSwarmConfigPayload({ version: 1, assignments: [{ hw_id: 1 }] })).toEqual([{ hw_id: 1 }]);
+    expect(unwrapSwarmConfigPayload([{ hw_id: 2 }])).toEqual([{ hw_id: 2 }]);
+    expect(unwrapSwarmConfigPayload({ invalid: true })).toEqual([]);
+  });
+
+  it('fetches fleet telemetry from the canonical v1 endpoint', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+
+    await getFleetTelemetryResponse({ timeout: 2000 });
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/fleet/telemetry',
+      authConfig({ timeout: 2000 })
+    );
+  });
+
+  it('builds dynamic command status requests with URL-safe command ids', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+
+    await getCommandStatusResponse('cmd/leader 1');
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/commands/cmd%2Fleader%201',
+      authConfig()
+    );
+  });
+
+  it('fetches precision move policy from the canonical command policy route', async () => {
+    axios.get.mockResolvedValue({ data: { action: 'precision_move' } });
+
+    await getPrecisionMovePolicyResponse();
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/commands/policy/precision-move',
+      authConfig()
+    );
+  });
+
+  it('dispatches git sync through the canonical git sync operation route', async () => {
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    await syncReposResponse({ pos_ids: [1, 2] }, { timeout: 3000 });
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/git/sync-operations',
+      { pos_ids: [1, 2] },
+      authConfig({ timeout: 3000 })
+    );
+  });
+
+  it('manages the Smart Wi-Fi fleet profile through the canonical sidecar profile route', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+    axios.put.mockResolvedValue({ data: { profile_hash: 'abc' } });
+
+    await getConnectivityProfileResponse({ timeout: 1500 });
+    await updateConnectivityProfileResponse({ profile: { profiles: [] } }, { timeout: 2500 });
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/fleet/sidecars/connectivity/profile',
+      authConfig({ timeout: 1500 })
+    );
+    expect(axios.put).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/fleet/sidecars/connectivity/profile',
+      { profile: { profiles: [] } },
+      authConfig({ timeout: 2500 })
+    );
+  });
+
+  it('dispatches constrained runtime update through the canonical runtime update route', async () => {
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    await applyRuntimeUpdateResponse();
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/runtime-update',
+      {},
+      authConfig()
+    );
+  });
+
+  it('normalizes command submit payloads onto the canonical snake_case request contract', async () => {
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    const payload = normalizeCommandSubmitPayload({
+      missionType: '10',
+      triggerTime: '0',
+      target_drones: ['1', '2'],
+      operatorLabel: 'launch-now',
+      takeoff_altitude: 15,
+    });
+
+    expect(payload).toEqual({
+      mission_type: '10',
+      trigger_time: '0',
+      target_drone_ids: ['1', '2'],
+      operator_label: 'launch-now',
+      takeoff_altitude: 15,
+    });
+
+    await submitCommandResponse({
+      missionType: '10',
+      triggerTime: '0',
+      target_drones: ['1', '2'],
+      operatorLabel: 'launch-now',
+      takeoff_altitude: 15,
+    });
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/commands',
+      {
+        mission_type: '10',
+        trigger_time: '0',
+        target_drone_ids: ['1', '2'],
+        operator_label: 'launch-now',
+        takeoff_altitude: 15,
+      },
+      authConfig()
+    );
+  });
+
+  it('preserves nested precision_move payloads while normalizing the command envelope', async () => {
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    await submitCommandResponse({
+      missionType: '112',
+      triggerTime: '0',
+      operatorLabel: 'Precision Move',
+      target_drones: ['1'],
+      precision_move: {
+        frame: 'body',
+        translation_m: {
+          forward: 1,
+          right: 0,
+          up: 0.5,
+        },
+        yaw: {
+          mode: 'hold_current',
+        },
+      },
+    });
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/commands',
+      {
+        mission_type: '112',
+        trigger_time: '0',
+        operator_label: 'Precision Move',
+        target_drone_ids: ['1'],
+        precision_move: {
+          frame: 'body',
+          translation_m: {
+            forward: 1,
+            right: 0,
+            up: 0.5,
+          },
+          yaw: {
+            mode: 'hold_current',
+          },
+        },
+      },
+      authConfig()
+    );
+  });
+
+  it('uploads SkyBrush archives through the canonical show import route', async () => {
+    const formData = { append: jest.fn() };
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    await importShowResponse(formData, { timeout: 4000 });
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/shows/skybrush/import',
+      formData,
+      authConfig({ timeout: 4000 })
+    );
+  });
+
+  it('uploads custom show CSV files through the canonical custom-show import route', async () => {
+    const formData = { append: jest.fn() };
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    await importCustomShowResponse(formData, { timeout: 4000 });
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/shows/custom/import',
+      formData,
+      authConfig({ timeout: 4000 })
+    );
+  });
+
+  it('preserves query params for recent command lookups', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+
+    await getRecentCommandsResponse({
+      limit: 12,
+      status: 'running',
+      missionType: 4,
+    });
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/commands/recent',
+      authConfig({
+        params: {
+          limit: 12,
+          status: 'running',
+          mission_type: 4,
+        },
+      })
+    );
+  });
+
+  it('saves fleet config through the canonical config resource with PUT', async () => {
+    axios.put.mockResolvedValue({ data: { success: true } });
+
+    await saveFleetConfigResponse([{ hw_id: '1' }], { timeout: 2500 });
+
+    expect(axios.put).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/config/fleet',
+      [{ hw_id: '1' }],
+      authConfig({ timeout: 2500 })
+    );
+  });
+
+  it('builds per-position trajectory-start requests with the canonical path parameter form', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+
+    await getTrajectoryFirstRowResponse('7');
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/config/fleet/trajectory-start-positions/7',
+      authConfig()
+    );
+  });
+
+  it('saves origin through the canonical origin resource with PUT', async () => {
+    axios.put.mockResolvedValue({ data: { success: true } });
+
+    await setOriginResponse({ lat: 35, lon: -120, alt: 12, alt_source: 'manual' }, { timeout: 2500 });
+
+    expect(axios.put).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/origin',
+      { lat: 35, lon: -120, alt: 12, alt_source: 'manual' },
+      authConfig({ timeout: 2500 })
+    );
+  });
+
+  it('fetches GCS config from the canonical system resource', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+
+    await getGcsConfigResponse({ timeout: 1200 });
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/gcs-config',
+      authConfig({ timeout: 1200 })
+    );
+  });
+
+  it('changes the current user password through the self-service auth route', async () => {
+    axios.patch.mockResolvedValue({ data: { message: 'Password updated' } });
+
+    await changeOwnPasswordResponse({
+      current_password: 'old',
+      new_password: 'new',
+    });
+
+    expect(axios.patch).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/auth/me/password',
+      {
+        current_password: 'old',
+        new_password: 'new',
+      },
+      authConfig()
+    );
+  });
+
+  it('persists GCS config through the canonical system resource with PUT', async () => {
+    axios.put.mockResolvedValue({ data: { success: true } });
+
+    await saveGcsConfigResponse({ mode: 'real', git_auto_push: false }, { timeout: 1100 });
+
+    expect(axios.put).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/gcs-config',
+      { mode: 'real', git_auto_push: false },
+      authConfig({ timeout: 1100 })
+    );
+  });
+
+  it('applies persisted GCS config through the canonical apply route', async () => {
+    axios.post.mockResolvedValue({ data: { success: true } });
+
+    await applyGcsConfigResponse({ timeout: 900 });
+
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/gcs-config/apply',
+      {},
+      authConfig({ timeout: 900 })
+    );
+  });
+
+  it('uses registry-backed env routes for GCS changes and fleet dry-run planning', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+    axios.put.mockResolvedValue({ data: { changed_keys: ['MDS_MODE'] } });
+    axios.post.mockResolvedValue({ data: { status: 'scheduled' } });
+
+    await getEnvRegistryResponse({ timeout: 700 });
+    await getGcsEnvResponse({ timeout: 800 });
+    await updateGcsEnvResponse({ dry_run: true, updates: { MDS_MODE: 'real' } }, { timeout: 900 });
+    await applyGcsEnvResponse({ timeout: 1000 });
+    await planFleetEnvResponse(
+      { updates: { MDS_GCS_API_TOKEN_FILE: '/etc/mds/secrets/gcs-api.token' }, target_hw_ids: [1] },
+      { timeout: 1100 }
+    );
+    await getFleetNodeEnvResponse('2', { timeout: 1200 });
+    await updateFleetNodeEnvResponse('2', { updates: { MDS_CONNECTIVITY_BACKEND: 'none' } }, { timeout: 1300 });
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/env/registry',
+      authConfig({ timeout: 700 })
+    );
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/env/gcs',
+      authConfig({ timeout: 800 })
+    );
+    expect(axios.put).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/env/gcs',
+      { dry_run: true, updates: { MDS_MODE: 'real' } },
+      authConfig({ timeout: 900 })
+    );
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/env/gcs/apply',
+      {},
+      authConfig({ timeout: 1000 })
+    );
+    expect(axios.post).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/env/fleet/plan',
+      { updates: { MDS_GCS_API_TOKEN_FILE: '/etc/mds/secrets/gcs-api.token' }, target_hw_ids: [1] },
+      authConfig({ timeout: 1100 })
+    );
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/env/fleet/nodes/2',
+      authConfig({ timeout: 1200 })
+    );
+    expect(axios.put).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/env/fleet/nodes/2',
+      { updates: { MDS_CONNECTIVITY_BACKEND: 'none' } },
+      authConfig({ timeout: 1300 })
+    );
+  });
+
+  it('fetches GCS Runtime status from the canonical system runtime resource', async () => {
+    axios.get.mockResolvedValue({ data: {} });
+
+    await getRuntimeStatusResponse({ timeout: 900 });
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/system/runtime-status',
+      authConfig({ timeout: 900 })
+    );
+  });
+
+  it('fetches detailed fleet network metadata from the canonical network-details route', async () => {
+    axios.get.mockResolvedValue({ data: [] });
+
+    await getNetworkInfoResponse({ timeout: 1800 });
+
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/fleet/network-details',
+      authConfig({ timeout: 1800 })
+    );
+  });
+
+  it('preserves commit intent when saving swarm config', async () => {
+    axios.put.mockResolvedValue({ data: { success: true } });
+
+    await saveSwarmConfigResponse([{ hw_id: '1' }], { commit: true, timeout: 3000 });
+
+    expect(axios.put).toHaveBeenCalledWith(
+      'http://gcs.test:5030/api/v1/config/swarm',
+      {
+        version: 1,
+        assignments: [{ hw_id: '1' }],
+      },
+      authConfig({
+        timeout: 3000,
+        params: {
+          commit: 'true',
+        },
+      })
+    );
+  });
+});

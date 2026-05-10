@@ -1,0 +1,163 @@
+// src/services/logService.js
+// API service for all /api/logs/* endpoints
+
+import {
+  buildLogsUrl,
+  deleteGcsResource,
+  fetchGcsResource,
+  getFleetConfigResponse,
+  getFleetHeartbeatsResponse,
+  postGcsResource,
+} from './gcsApiService';
+
+/** GET /api/logs/sources — registered components */
+export const getSources = async () => {
+  const resp = await fetchGcsResource(buildLogsUrl('/sources'));
+  return resp.data;
+};
+
+/** GET /api/v1/config/fleet — configured drone inventory */
+export const getConfiguredDrones = async () => {
+  const resp = await getFleetConfigResponse();
+  return resp.data;
+};
+
+/** GET /api/v1/fleet/heartbeats — online/offline drone status */
+export const getHeartbeats = async () => {
+  const resp = await getFleetHeartbeatsResponse();
+  return resp.data;
+};
+
+/** GET /api/logs/sessions — list GCS sessions */
+export const getSessions = async () => {
+  const resp = await fetchGcsResource(buildLogsUrl('/sessions'));
+  return resp.data;
+};
+
+/** GET /api/logs/sessions/:id — retrieve session content with filters */
+export const getSessionContent = async (sessionId, { level, component, limit, offset, since } = {}) => {
+  const params = {};
+  if (level) params.level = level;
+  if (component) params.component = component;
+  if (limit) params.limit = limit;
+  if (offset) params.offset = offset;
+  if (since) params.since = since;
+  const resp = await fetchGcsResource(buildLogsUrl(`/sessions/${encodeURIComponent(sessionId)}`), { params });
+  return resp.data;
+};
+
+/** GET /api/logs/drone/:id/sessions — list sessions on a drone */
+export const getDroneSessions = async (droneId) => {
+  const resp = await fetchGcsResource(buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/sessions`));
+  return resp.data;
+};
+
+/** GET /api/logs/drone/:id/sessions/:sid — retrieve drone session content */
+export const getDroneSessionContent = async (droneId, sessionId, { level, component, limit, offset, since } = {}) => {
+  const params = {};
+  if (level) params.level = level;
+  if (component) params.component = component;
+  if (limit) params.limit = limit;
+  if (offset) params.offset = offset;
+  if (since) params.since = since;
+  const resp = await fetchGcsResource(
+    buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/sessions/${encodeURIComponent(sessionId)}`),
+    { params },
+  );
+  return resp.data;
+};
+
+/** GET /api/logs/drone/:id/ulog/policy — onboard ULog maintenance policy */
+export const getDroneUlogPolicy = async (droneId) => {
+  const resp = await fetchGcsResource(buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/ulog/policy`));
+  return resp.data;
+};
+
+/** GET /api/logs/drone/:id/ulog/files — onboard PX4 ULog files */
+export const getDroneUlogFiles = async (droneId) => {
+  const resp = await fetchGcsResource(buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/ulog/files`));
+  return resp.data;
+};
+
+/** POST /api/logs/drone/:id/ulog/files/:logId/download — create staged download job */
+export const createDroneUlogDownloadJob = async (droneId, logId) => {
+  const resp = await postGcsResource(
+    buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/ulog/files/${encodeURIComponent(logId)}/download`),
+  );
+  return resp.data;
+};
+
+/** GET /api/logs/drone/:id/ulog/downloads/:jobId — get staged job state */
+export const getDroneUlogDownloadJob = async (droneId, jobId) => {
+  const resp = await fetchGcsResource(
+    buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/ulog/downloads/${encodeURIComponent(jobId)}`),
+  );
+  return resp.data;
+};
+
+/** DELETE /api/logs/drone/:id/ulog/downloads/:jobId — delete staged job */
+export const deleteDroneUlogDownloadJob = async (droneId, jobId) => {
+  const resp = await deleteGcsResource(
+    buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/ulog/downloads/${encodeURIComponent(jobId)}`),
+  );
+  return resp.data;
+};
+
+/** POST /api/logs/drone/:id/ulog/erase-all — erase all onboard PX4 ULogs */
+export const eraseAllDroneUlogs = async (droneId) => {
+  const resp = await postGcsResource(buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/ulog/erase-all`));
+  return resp.data;
+};
+
+/** Build browser download URL for staged onboard ULog content */
+export const buildDroneUlogDownloadURL = (droneId, jobId) => (
+  buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/ulog/downloads/${encodeURIComponent(jobId)}/content`)
+);
+
+/** POST /api/logs/export — export sessions as JSONL or ZIP */
+export const exportSessions = async (sessionIds, format = 'jsonl', droneId = null) => {
+  const endpoint = droneId != null
+    ? buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/export`)
+    : buildLogsUrl('/export');
+  const resp = await postGcsResource(
+    endpoint,
+    { session_ids: sessionIds, format },
+    { responseType: 'blob' },
+  );
+  return resp;
+};
+
+/** POST /api/logs/frontend — report frontend error */
+export const reportFrontendError = async (level, msg, extra = null) => {
+  const resp = await postGcsResource(buildLogsUrl('/frontend'), {
+    level,
+    component: 'frontend',
+    msg,
+    extra,
+  });
+  return resp.data;
+};
+
+/** POST /api/logs/config — toggle background pull */
+export const updateLogConfig = async (config) => {
+  const resp = await postGcsResource(buildLogsUrl('/config'), config);
+  return resp.data;
+};
+
+/**
+ * Build SSE URL for EventSource connection.
+ * @param {object} filters - { level, component, source, drone_id }
+ * @param {number|null} droneId - if set, connects to drone proxy stream
+ * @returns {string} Full SSE URL
+ */
+export const buildStreamURL = (filters = {}, droneId = null) => {
+  const base = droneId
+    ? buildLogsUrl(`/drone/${encodeURIComponent(droneId)}/stream`)
+    : buildLogsUrl('/stream');
+  const params = new URLSearchParams();
+  if (filters.level) params.set('level', filters.level);
+  if (filters.component) params.set('component', filters.component);
+  if (filters.source) params.set('source', filters.source);
+  const qs = params.toString();
+  return qs ? `${base}?${qs}` : base;
+};

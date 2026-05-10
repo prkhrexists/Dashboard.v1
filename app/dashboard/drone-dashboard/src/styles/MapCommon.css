@@ -1,0 +1,182 @@
+/* src/styles/MapCommon.css */
+/* Shared map styles for dual-provider (Mapbox + Leaflet) system */
+@import './DesignTokens.css';
+
+.mds-map-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-secondary);
+}
+
+.mds-map-container .leaflet-container {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  background: var(--color-bg-secondary);
+}
+
+.mds-map-overlay {
+  position: absolute;
+  z-index: var(--z-map-overlay);
+  pointer-events: auto;
+}
+
+.mds-map-attribution {
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+}
+
+/* Loading state */
+.mds-map-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-overlay);
+  z-index: var(--z-tooltip);
+}
+
+.mds-map-loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border-primary);
+  border-top-color: var(--brand-primary);
+  border-radius: 50%;
+  animation: mds-spin 0.8s linear infinite;
+}
+
+@keyframes mds-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Fallback banner */
+.mds-map-fallback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--color-warning-light);
+  border: 1px solid var(--status-warning);
+  border-radius: var(--border-radius-md);
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.mds-map-fallback-banner-text {
+  flex: 1;
+}
+
+.mds-map-fallback-banner-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.mds-map-fallback-banner-actions a,
+.mds-map-fallback-banner-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.mds-map-fallback-banner-actions a:hover,
+.mds-map-fallback-banner-actions button:hover {
+  background: var(--color-bg-tertiary);
+}
+
+/* Provider toggle */
+.mds-provider-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--border-radius-md);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.mds-provider-toggle select {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  outline: none;
+  padding: 0 2px;
+}
+
+.mds-provider-toggle select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.mds-tile-layer-control {
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  backdrop-filter: blur(10px);
+}
+
+.mds-tile-layer-control label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.mds-tile-layer-control select {
+  min-width: 140px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.mds-tile-layer-control select option {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+.mds-tile-fallback-notice {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  max-width: min(32rem, calc(100% - 24px));
+  padding: 7px 10px;
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--color-warning-border);
+  background: color-mix(in srgb, var(--color-warning-light) 84%, var(--color-bg-primary));
+  color: var(--color-warning-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-base);
+  backdrop-filter: blur(10px);
+}
+
+/* Leaflet-specific overrides to fix white-on-zoom-out */
+.mds-map-container .leaflet-tile-pane {
+  background: var(--color-bg-secondary);
+}

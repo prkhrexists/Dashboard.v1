@@ -1,0 +1,246 @@
+.trajectory-segment-review {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid var(--color-border-light);
+  background: var(--color-surface-muted);
+  box-shadow: 0 10px 24px var(--color-border-light);
+}
+
+.trajectory-segment-review__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.trajectory-segment-review__eyebrow {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.trajectory-segment-review__header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-text-primary);
+}
+
+.trajectory-segment-review__summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.trajectory-segment-review__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.trajectory-segment-review__pill--feasible {
+  color: var(--color-success-text);
+  background: var(--color-success-light);
+}
+
+.trajectory-segment-review__pill--marginal {
+  color: var(--color-warning-text);
+  background: var(--color-warning-light);
+}
+
+.trajectory-segment-review__pill--impossible {
+  color: var(--color-danger-text);
+  background: var(--color-danger-light);
+}
+
+.trajectory-segment-review__intro,
+.trajectory-segment-review__empty {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.trajectory-segment-review__intro-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.trajectory-segment-review__toggle {
+  flex-shrink: 0;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--color-border-light);
+  border-radius: 999px;
+  background: var(--color-surface-inset);
+  color: var(--color-text-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trajectory-segment-review__toggle:hover {
+  border-color: var(--color-info-border);
+  background: var(--color-surface-raised);
+}
+
+.trajectory-segment-review__toggle:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+
+.trajectory-segment-review__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+.trajectory-segment-review__item {
+  border-radius: 14px;
+  border: 1px solid var(--color-border-light);
+  background: var(--color-surface-muted);
+}
+
+.trajectory-segment-review__item--active {
+  box-shadow: 0 0 0 1px var(--color-info-border);
+}
+
+.trajectory-segment-review__item--feasible {
+  border-color: var(--color-success-border);
+}
+
+.trajectory-segment-review__item--marginal {
+  border-color: var(--color-warning-border);
+}
+
+.trajectory-segment-review__item--impossible {
+  border-color: var(--color-danger-border);
+}
+
+.trajectory-segment-review__item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.trajectory-segment-review__button {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 0.95rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trajectory-segment-review__button:disabled {
+  cursor: default;
+}
+
+.trajectory-segment-review__button:not(:disabled):focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+
+.trajectory-segment-review__item-header strong {
+  display: block;
+  color: var(--color-text-primary);
+}
+
+.trajectory-segment-review__route {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 0.78rem;
+  color: var(--color-text-tertiary);
+}
+
+.trajectory-segment-review__status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.trajectory-segment-review__status--feasible {
+  color: var(--color-success-text);
+  background: var(--color-success-light);
+}
+
+.trajectory-segment-review__status--marginal {
+  color: var(--color-warning-text);
+  background: var(--color-warning-light);
+}
+
+.trajectory-segment-review__status--impossible {
+  color: var(--color-danger-text);
+  background: var(--color-danger-light);
+}
+
+.trajectory-segment-review__metrics,
+.trajectory-segment-review__detail-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.trajectory-segment-review__metrics span,
+.trajectory-segment-review__detail-row span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  color: var(--color-text-primary);
+  background: var(--color-surface-inset);
+}
+
+.trajectory-segment-review__audit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.trajectory-segment-review__audit-row span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  color: var(--color-info-text);
+  background: var(--color-surface-raised);
+}
+
+@media (max-width: 768px) {
+  .trajectory-segment-review__header {
+    flex-direction: column;
+  }
+
+  .trajectory-segment-review__intro-row {
+    flex-direction: column;
+  }
+
+  .trajectory-segment-review__summary {
+    justify-content: flex-start;
+  }
+
+  .trajectory-segment-review__list {
+    grid-template-columns: 1fr;
+  }
+}

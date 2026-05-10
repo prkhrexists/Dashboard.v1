@@ -1,0 +1,486 @@
+@import './DesignTokens.css';
+
+.globe-view-container {
+    min-height: calc(100vh - var(--spacing-xl));
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    display: flex;
+    flex-direction: column;
+}
+
+.globe-view-doctrine {
+    margin: 0 0 var(--spacing-md);
+}
+
+.globe-view-toolbar {
+    align-items: center;
+    display: grid;
+    gap: var(--spacing-md);
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-bottom: var(--spacing-lg);
+}
+
+.globe-view-state.operator-empty-state {
+    flex: 1;
+    text-align: center;
+    justify-items: center;
+    min-height: min(52vh, 32rem);
+}
+
+.globe-view-state__radar {
+    align-items: center;
+    animation: globeStatePulse 1.8s ease-in-out infinite;
+    border: 1px solid var(--color-primary-border);
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px var(--color-primary-light);
+    color: var(--color-primary);
+    display: inline-flex;
+    height: 2.5rem;
+    justify-content: center;
+    position: relative;
+    width: 2.5rem;
+}
+
+.globe-view-state__radar::after {
+    animation: globeStateSweep 1.8s linear infinite;
+    border: 1px solid var(--color-primary-border);
+    border-radius: 50%;
+    content: '';
+    inset: -0.65rem;
+    position: absolute;
+    transform-origin: center;
+}
+
+@keyframes globeStatePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes globeStateSweep {
+    0% { transform: scale(0.82); opacity: 0.8; }
+    100% { transform: scale(1.28); opacity: 0; }
+}
+
+/* Globe container */
+.globe-container {
+    flex: 1;
+    background: var(--color-bg-secondary);
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--color-border-primary);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    position: relative;
+    backdrop-filter: blur(8px);
+}
+
+.globe-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* Controls panel */
+.globe-controls {
+    position: absolute;
+    top: var(--spacing-lg);
+    right: var(--spacing-lg);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(12px);
+    z-index: var(--z-overlay);
+    min-width: 200px;
+}
+
+.control-group {
+    margin-bottom: var(--spacing-base);
+}
+
+.control-group:last-child {
+    margin-bottom: 0;
+}
+
+.control-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.control-input {
+    width: 100%;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--border-radius-base);
+    background: var(--color-bg-quaternary);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    transition: var(--transition-base);
+}
+
+.control-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-border);
+}
+
+/* Info panel */
+.globe-info-panel {
+    position: absolute;
+    bottom: var(--spacing-lg);
+    left: var(--spacing-lg);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-primary);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(12px);
+    z-index: var(--z-overlay);
+    max-width: 300px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-xs) 0;
+    border-bottom: 1px solid var(--color-border-primary);
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+}
+
+.info-value {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .globe-controls {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin-bottom: var(--spacing-lg);
+        width: 100%;
+    }
+
+    .globe-info-panel {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        margin-top: var(--spacing-lg);
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .globe-view-toolbar {
+        align-items: stretch;
+        grid-template-columns: 1fr;
+    }
+
+    .globe-controls,
+    .globe-info-panel {
+        padding: var(--spacing-base);
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .globe-view-state__radar,
+    .globe-view-state__radar::after {
+        animation: none;
+    }
+}
+
+/* Focus states for accessibility */
+.control-input:focus-visible {
+    outline: 2px solid var(--color-primary) !important;
+    outline-offset: 2px !important;
+}
+
+/* === View Mode Toggle === */
+.globe-view-mode-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--color-bg-secondary);
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--color-border-primary);
+    width: fit-content;
+    margin: 0;
+}
+
+.globe-view-mode-btn {
+    padding: 6px 16px;
+    border: none;
+    border-radius: var(--border-radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--color-text-secondary);
+}
+
+.globe-view-mode-btn.active {
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+}
+
+.globe-view-mode-btn:hover:not(.active) {
+    background: var(--color-bg-tertiary);
+}
+
+/* === Tactical fleet strip === */
+.globe-tactical-strip {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    max-width: min(1100px, 100%);
+    min-width: 0;
+    width: 100%;
+}
+
+.globe-tactical-strip__drones {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 2px;
+}
+
+.globe-tactical-strip__chip {
+    --mds-drone-marker-color: var(--color-primary);
+    background: color-mix(in srgb, var(--mds-drone-marker-color) 14%, var(--color-bg-secondary));
+    border: 1px solid color-mix(in srgb, var(--mds-drone-marker-color) 48%, var(--color-border-primary));
+    border-radius: 999px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 900;
+    min-height: 32px;
+    padding: 0 11px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.globe-tactical-strip__chip.selected,
+.globe-tactical-strip__chip:hover,
+.globe-tactical-strip__chip:focus-visible {
+    background: var(--mds-drone-marker-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--mds-drone-marker-color) 24%, transparent);
+    color: var(--color-primary-text);
+    transform: translateY(-1px);
+}
+
+.globe-tactical-strip__chip.runtime-offline,
+.globe-tactical-strip__chip.runtime-never-seen {
+    filter: grayscale(0.7);
+    opacity: 0.5;
+}
+
+.globe-tactical-strip__chip.runtime-lost,
+.globe-tactical-strip__chip.runtime-never-seen {
+    border-style: dashed;
+}
+
+/* === Map View Container === */
+.globe-map-container {
+    position: relative;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    height: clamp(420px, 68vh, 780px);
+    min-height: 420px;
+}
+
+.globe-map-ops-bar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    left: 12px;
+    pointer-events: none;
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    z-index: var(--z-map-overlay);
+}
+
+.globe-map-ops-bar > * {
+    pointer-events: auto;
+}
+
+.globe-map-ops-bar__badge,
+.globe-map-ops-bar__button {
+    align-items: center;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border-secondary);
+    border-radius: 999px;
+    color: var(--color-text-primary);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 800;
+    gap: 7px;
+    min-height: 32px;
+    padding: 0 10px;
+    backdrop-filter: blur(10px);
+}
+
+.globe-map-ops-bar__button {
+    cursor: pointer;
+}
+
+.globe-map-ops-bar__button:hover,
+.globe-map-ops-bar__button:focus-visible {
+    border-color: var(--color-primary-border);
+}
+
+.globe-map-ops-bar__button:disabled {
+    cursor: not-allowed;
+    opacity: 0.48;
+}
+
+.globe-map-container .mds-map-container {
+    width: 100%;
+    height: 100%;
+}
+
+/* === Drone Marker (Map View) === */
+.globe-map-marker-wrapper {
+    position: relative;
+}
+
+.globe-drone-marker {
+    min-width: 28px;
+    height: 28px;
+    background: var(--mds-drone-marker-color, var(--color-primary));
+    border-radius: 50%;
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    padding: 0 7px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.globe-drone-marker.selected,
+.globe-drone-marker:hover,
+.globe-drone-marker:focus-visible {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--mds-drone-marker-color) 30%, transparent), var(--shadow-lg);
+    transform: scale(1.16);
+}
+
+.globe-drone-marker.runtime-offline,
+.globe-drone-marker.runtime-never-seen {
+    filter: grayscale(0.7);
+    opacity: 0.44;
+}
+
+.globe-drone-marker.runtime-lost,
+.globe-drone-marker.runtime-never-seen {
+    border-style: dashed;
+}
+
+.globe-map-drone-card-popover {
+    left: 34px;
+    position: absolute;
+    top: -16px;
+    z-index: var(--z-tooltip);
+}
+
+.globe-map-selected-fallback {
+    bottom: 16px;
+    left: 16px;
+    position: absolute;
+    z-index: var(--z-tooltip);
+}
+
+.globe-map-selected-fallback__note {
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-warning-border);
+    border-radius: 999px;
+    color: var(--color-warning-text);
+    display: inline-flex;
+    font-size: 11px;
+    font-weight: 900;
+    margin-bottom: 8px;
+    padding: 5px 9px;
+    text-transform: uppercase;
+}
+
+.tactical-drone-leaflet-popup .leaflet-popup-content-wrapper {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+.tactical-drone-leaflet-popup .leaflet-popup-content {
+    margin: 0;
+}
+
+.tactical-drone-leaflet-popup .leaflet-popup-tip {
+    background: var(--color-bg-secondary);
+}
+
+@media (max-width: 768px) {
+    .globe-tactical-strip {
+        gap: 7px;
+    }
+
+    .globe-tactical-strip__drones {
+        gap: 6px;
+    }
+
+    .globe-tactical-strip__chip {
+        font-size: 10px;
+        min-height: 28px;
+        padding: 0 9px;
+    }
+
+    .globe-map-ops-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        right: auto;
+    }
+
+    .globe-map-drone-card-popover {
+        left: 50%;
+        position: fixed;
+        top: auto;
+        bottom: 18px;
+        transform: translateX(-50%);
+    }
+
+    .globe-map-selected-fallback {
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .globe-tactical-strip__chip,
+    .globe-drone-marker {
+        transition: none;
+    }
+}

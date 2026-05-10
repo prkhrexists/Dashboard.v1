@@ -1,0 +1,121 @@
+.drone-position-map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-base);
+}
+
+.drone-position-map__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-base);
+}
+
+.drone-position-map__header h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.drone-position-map__header p {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  max-width: 42rem;
+}
+
+.drone-position-map__summary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.drone-position-map__summary span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--border-radius-full);
+  border: 1px solid var(--color-border-primary);
+  background: var(--color-surface-inset);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.drone-position-map__doctrine {
+  margin-top: -0.15rem;
+}
+
+.drone-position-map__canvas {
+  height: 420px;
+  min-height: 420px;
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border-primary);
+  background: var(--color-bg-secondary);
+}
+
+.drone-position-map__empty-state {
+  margin: 0;
+  padding: var(--spacing-base);
+  border: 1px dashed var(--color-border-secondary);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-muted);
+}
+
+.drone-position-map__expected-icon,
+.drone-position-map__origin-icon {
+  background: transparent;
+  border: none;
+}
+
+.drone-position-map__expected-marker,
+.drone-position-map__origin-marker {
+  --mds-launch-marker-size: 28px;
+  --mds-launch-marker-font-size: 9px;
+  --mds-launch-marker-border-width: 2px;
+  --mds-launch-marker-border-color: var(--color-surface-raised);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mds-launch-marker-size);
+  height: var(--mds-launch-marker-size);
+  border-radius: 50%;
+  border: var(--mds-launch-marker-border-width) solid var(--mds-launch-marker-border-color);
+  box-shadow: 0 8px 18px var(--color-surface-inset);
+  font-size: var(--mds-launch-marker-font-size);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--color-primary-text);
+}
+
+.drone-position-map__expected-marker {
+  background: var(--color-info);
+}
+
+.drone-position-map__origin-marker {
+  background: var(--color-surface-raised);
+  --mds-launch-marker-border-color: var(--color-border-light);
+}
+
+@media (max-width: 768px) {
+  .drone-position-map__header {
+    flex-direction: column;
+  }
+
+  .drone-position-map__summary {
+    justify-content: flex-start;
+  }
+
+  .drone-position-map__canvas {
+    height: 320px;
+    min-height: 320px;
+  }
+}

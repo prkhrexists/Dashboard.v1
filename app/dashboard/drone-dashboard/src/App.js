@@ -1,13 +1,6 @@
 //app/dashboard/drone-dashboard/src/App.js
 /**
- * Copyright (c) 2025 Alireza Ghaderi
- * SPDX-License-Identifier: CC-BY-NC-SA-4.0
- *
- * This file is part of MAVSDK Drone Show
- * https://github.com/alireza787b/mavsdk_drone_show
- *
- * Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
- * For commercial licensing, contact: p30planets@gmail.com
+ * AEGIS Ground Control Station
  */
 
 import React, { useEffect, useState, Suspense, lazy } from 'react';
@@ -28,8 +21,8 @@ import RouteDocsShortcut from './components/RouteDocsShortcut';
 import SyncWarningBanner from './components/SyncWarningBanner';
 import ErrorBoundary from './components/ErrorBoundary';
 import useGcsRuntimeStatus from './hooks/useGcsRuntimeStatus';
-import LiveFeedTab from './components/LiveFeedTab';
-import { DefectMap } from './components/DefectMap';
+import LiveFeedTab from './components/LiveFeedTab.tsx';
+import { DefectMap } from './components/DefectMap.tsx';
 import { CompareWidget } from './components/CompareWidget';
 import { InspectorChat } from './components/InspectorChat';
 

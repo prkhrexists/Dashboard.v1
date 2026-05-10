@@ -1,0 +1,60 @@
+{
+  "pylons": {
+    "pylon_A3": {
+      "baseline_created": "2026-05-10T13:09:12.299483",
+      "baseline_path": "app\\inspection_data\\baselines\\pylon_A3\\baseline.jpg",
+      "inspection_count": 3,
+      "defects": [
+        {
+          "timestamp": "2026-05-10T13:09:25.251345",
+          "image_path": "app\\inspection_data\\history\\pylon_A3\\inspection_20260510_130925.jpg",
+          "ssim_score": 0.8013,
+          "change_pct": 9.93,
+          "severity": "MODERATE",
+          "bboxes": [
+            {
+              "x": 100,
+              "y": 80,
+              "w": 180,
+              "h": 120,
+              "area": 21600
+            }
+          ]
+        },
+        {
+          "timestamp": "2026-05-10T13:09:32.337227",
+          "image_path": "app\\inspection_data\\history\\pylon_A3\\inspection_20260510_130932.jpg",
+          "ssim_score": 0.937,
+          "change_pct": 3.15,
+          "severity": "LOW",
+          "bboxes": [
+            {
+              "x": 100,
+              "y": 80,
+              "w": 180,
+              "h": 120,
+              "area": 21600
+            }
+          ]
+        },
+        {
+          "timestamp": "2026-05-10T13:09:40.658652",
+          "image_path": "app\\inspection_data\\history\\pylon_A3\\inspection_20260510_130940.jpg",
+          "ssim_score": 0.7208,
+          "change_pct": 13.96,
+          "severity": "HIGH",
+          "bboxes": [
+            {
+              "x": 100,
+              "y": 80,
+              "w": 180,
+              "h": 120,
+              "area": 21600
+            }
+          ]
+        }
+      ],
+      "last_inspected": "2026-05-10T13:09:40.658652"
+    }
+  }
+}

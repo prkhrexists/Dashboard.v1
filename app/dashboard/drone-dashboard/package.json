@@ -96,6 +96,7 @@
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.21",
+    "@types/three": "^0.184.1",
     "ajv": "^8.12.0",
     "ajv-keywords": "^5.1.0",
     "autoprefixer": "^10.4.19",

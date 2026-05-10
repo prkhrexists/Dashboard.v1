@@ -6,7 +6,6 @@ import {
   FaGithub,
   FaChevronLeft,
   FaChevronRight,
-  FaLinkedin,
   FaClock,
   FaSatelliteDish,
   FaSignOutAlt,
@@ -276,7 +275,7 @@ const SidebarMenu = ({
                 <FaSatelliteDish />
               </span>
               <div className="brand-text">
-                <h3>MDS Control</h3>
+                <h3>AEGIS Control</h3>
                 <span className="version">{VERSION_DISPLAY}</span>
                 <Link
                   className="sidebar-runtime-link"
@@ -457,77 +456,23 @@ const SidebarMenu = ({
           )}
         </div>
 
-        {/* Social Links */}
+        {/* Branding */}
         <div className="footer-item social-links">
           {!isCollapsed ? (
             <div className="social-expanded">
               <div className="sidebar-brand-footer">
-                <span>© {new Date().getFullYear()} MDS · {VERSION_DISPLAY}</span>
-                <a
-                  href="https://joomtalk.ir/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Alireza Ghaderi
-                </a>
-              </div>
-              <div className="social-icons">
-                <a
-                  href="https://github.com/alireza787b/mavsdk_drone_show"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Open MDS GitHub repository"
-                >
-                  <FaGithub aria-hidden="true" />
-                </a>
-                <a
-                  href="https://linkedin.com/in/alireza787b"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Open LinkedIn profile"
-                >
-                  <FaLinkedin aria-hidden="true" />
-                </a>
+                <span>© {new Date().getFullYear()} AEGIS · {VERSION_DISPLAY}</span>
               </div>
             </div>
           ) : (
             <div className="social-collapsed">
-              <a
-                href="https://joomtalk.ir/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Alireza Ghaderi personal page"
-                onMouseEnter={() => handleTooltip('Alireza')}
+              <span
+                className="brand-icon-collapsed"
+                aria-hidden="true"
+                style={{ opacity: 0.5, fontSize: '0.7rem' }}
               >
-                <FaSatelliteDish aria-hidden="true" />
-                {activeTooltip === 'Alireza' && (
-                  <span className="nav-tooltip">Alireza</span>
-                )}
-              </a>
-              <a
-                href="https://github.com/alireza787b/mavsdk_drone_show"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open MDS GitHub repository"
-                onMouseEnter={() => handleTooltip('GitHub')}
-              >
-                <FaGithub aria-hidden="true" />
-                {activeTooltip === 'GitHub' && (
-                  <span className="nav-tooltip">GitHub</span>
-                )}
-              </a>
-              <a
-                href="https://linkedin.com/in/alireza787b"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open LinkedIn profile"
-                onMouseEnter={() => handleTooltip('LinkedIn')}
-              >
-                <FaLinkedin aria-hidden="true" />
-                {activeTooltip === 'LinkedIn' && (
-                  <span className="nav-tooltip">LinkedIn</span>
-                )}
-              </a>
+                ◉
+              </span>
             </div>
           )}
         </div>
